@@ -1,0 +1,35 @@
+const gigService = require("../services/gig.service");
+const asyncHandler = require("../utils/asyncHandler");
+
+const create = asyncHandler(async (req, res) => {
+  const gig = gigService.createGig(req.user.id, req.body);
+  res.status(201).json({ gig });
+});
+
+const list = asyncHandler(async (req, res) => {
+  const { q, categoryId, sortBy, order } = req.query;
+  const gigs = gigService.listGigs({ q, categoryId, sortBy, order });
+  res.json({ gigs });
+});
+
+const getById = asyncHandler(async (req, res) => {
+  const gig = gigService.getGigById(req.params.id);
+  res.json({ gig });
+});
+
+const listMine = asyncHandler(async (req, res) => {
+  const gigs = gigService.listGigsByFreelancer(req.user.id);
+  res.json({ gigs });
+});
+
+const listReviews = asyncHandler(async (req, res) => {
+  const gig = gigService.getGigById(req.params.id);
+  res.json({ reviews: gig.reviews });
+});
+
+const addPackage = asyncHandler(async (req, res) => {
+  const pkg = gigService.addPackage(req.user.id, req.params.gigId, req.body);
+  res.status(201).json({ package: pkg });
+});
+
+module.exports = { create, list, getById, listMine, listReviews, addPackage };
