@@ -4,11 +4,12 @@ Plataforma de servicios freelance (estilo Fiverr) desarrollada como Trabajo Prá
 
 Los freelancers publican **Gigs** con distintos paquetes de precio/alcance/entrega, los clientes los descubren por búsqueda o categoría, contratan un paquete, hacen seguimiento del pedido con chat incluido, y lo califican al finalizar.
 
+IA utilizada: Claude Code
+
 ## Stack
 
-- **Backend**: Node.js + Express, persistencia 100% en memoria (sin base de datos — los datos se reinician al reiniciar el servidor).
+- **Backend**: Node.js + Express con persistencia en memoria.
 - **Frontend**: React Native con Expo, pensado para correr en un emulador de Android Studio o en un dispositivo físico con Expo Go.
-- Sin librerías ni servicios pagos.
 
 ## Estructura del repo
 
@@ -32,7 +33,7 @@ Al arrancar, el servidor carga datos de ejemplo (`src/seed/seedData.js`): ~23 Gi
 - `ana@example.com` — dueña de varios Gigs, útil para probar "Mis Gigs".
 - `carlos@example.com` — cuenta de cliente.
 
-Cualquier usuario puede tanto publicar Gigs como contratar servicios (no hay roles separados que restrinjan funcionalidad).
+Cualquier usuario puede tanto publicar Gigs como contratar servicios.
 
 ### Funcionalidad cubierta
 
@@ -51,12 +52,8 @@ Cualquier usuario puede tanto publicar Gigs como contratar servicios (no hay rol
 cd frontend
 npm install
 npx expo start           # abre el menú de Expo
-npm run android          # o directamente contra un emulador/dispositivo Android
+npm run android          # directamente en un emulador Android
 ```
-
-Requiere el backend corriendo en paralelo (`npm start` en `backend/`). La URL del backend se autodetecta según dónde esté corriendo Expo (emulador, dispositivo físico en la misma red, etc.) — ver `frontend/src/api/client.js` si hace falta ajustarla manualmente.
-
-Para correr un emulador de Android hace falta tener instalado Android Studio con un AVD configurado (Device Manager → crear dispositivo) y Hyper-V / Windows Hypervisor Platform habilitados en Windows.
 
 ### Pantallas principales
 
@@ -66,7 +63,3 @@ Para correr un emulador de Android hace falta tener instalado Android Studio con
 - Mis pedidos / detalle de pedido (estado, chat, entregar, cancelar, calificar).
 - Mis Gigs (crear, editar, eliminar, ver pedidos por Gig).
 - Perfil (editar nombre, cambiar entre cuentas ya logueadas en el dispositivo, cerrar sesión).
-
-## Notas de desarrollo
-
-Este proyecto se construyó con asistencia intensiva de IA (Claude Code), siguiendo una arquitectura en capas simple y priorizando cobertura completa de los casos de uso pedidos por la consigna sobre la complejidad técnica. El detalle de la consigna original está en el docx incluido en la raíz del repo.
