@@ -23,4 +23,10 @@ function update(id, patch) {
   return pkg;
 }
 
-module.exports = { create, findById, findByGigId, update };
+function removeByGigId(gigId) {
+  for (const pkg of findByGigId(gigId)) {
+    store.packages.delete(pkg.id);
+  }
+}
+
+module.exports = { create, findById, findByGigId, update, removeByGigId };

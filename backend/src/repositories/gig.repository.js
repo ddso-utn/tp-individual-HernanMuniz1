@@ -27,4 +27,8 @@ function update(id, patch) {
   return gig;
 }
 
-module.exports = { create, findAll, findById, findByFreelancerId, update };
+function remove(id) {
+  return store.gigs.delete(id);
+}
+
+module.exports = { create, findAll, findById, findByFreelancerId, update, remove };
