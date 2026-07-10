@@ -42,4 +42,25 @@ const remove = asyncHandler(async (req, res) => {
   res.status(204).send();
 });
 
-module.exports = { create, list, getById, listMine, listReviews, addPackage, update, remove };
+const updatePackage = asyncHandler(async (req, res) => {
+  const pkg = gigService.updatePackage(req.user.id, req.params.gigId, req.params.packageId, req.body);
+  res.json({ package: pkg });
+});
+
+const removePackage = asyncHandler(async (req, res) => {
+  gigService.removePackage(req.user.id, req.params.gigId, req.params.packageId);
+  res.status(204).send();
+});
+
+module.exports = {
+  create,
+  list,
+  getById,
+  listMine,
+  listReviews,
+  addPackage,
+  update,
+  remove,
+  updatePackage,
+  removePackage,
+};

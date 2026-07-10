@@ -10,7 +10,6 @@ import { listCategories } from "../../api/categories.api";
 import { colors } from "../../theme/colors";
 
 const SORT_OPTIONS = [
-  { key: null, label: "Relevancia", order: undefined },
   { key: "price", label: "Precio", order: "asc" },
   { key: "rating", label: "Puntaje", order: "desc" },
   { key: "createdAt", label: "Fecha", order: "desc" },

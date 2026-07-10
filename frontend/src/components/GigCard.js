@@ -1,30 +1,53 @@
-import { Pressable, View, Text, Image, StyleSheet } from "react-native";
+import { Pressable, View, Text, Image, ActivityIndicator, StyleSheet } from "react-native";
 import { colors } from "../theme/colors";
 import { formatPublishedDate } from "../utils/dateUtils";
 
-export function GigCard({ gig, onPress }) {
+export function GigCard({ gig, onPress, onEdit, onDelete, deleting }) {
   const minPrice = gig.packages && gig.packages.length
     ? Math.min(...gig.packages.map((p) => p.price))
     : null;
   const coverImage = gig.images && gig.images[0];
+  const showActions = onEdit || onDelete;
 
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
-      {coverImage ? (
-        <Image source={{ uri: coverImage }} style={styles.cover} />
-      ) : (
-        <View style={styles.coverPlaceholder} />
-      )}
-      <View style={styles.body}>
-        <Text style={styles.title} numberOfLines={1}>{gig.title}</Text>
-        <Text style={styles.description} numberOfLines={2}>{gig.description}</Text>
-        <View style={styles.footer}>
-          <Text style={styles.rating}>★ {gig.avgRating ? gig.avgRating.toFixed(1) : "Nuevo"}</Text>
-          {minPrice != null ? <Text style={styles.price}>Desde ${minPrice}</Text> : null}
+    <View style={styles.card}>
+      <Pressable onPress={onPress} style={({ pressed }) => pressed && styles.pressed}>
+        {coverImage ? (
+          <Image source={{ uri: coverImage }} style={styles.cover} />
+        ) : (
+          <View style={styles.coverPlaceholder} />
+        )}
+        <View style={styles.body}>
+          <Text style={styles.title} numberOfLines={1}>{gig.title}</Text>
+          <Text style={styles.description} numberOfLines={2}>{gig.description}</Text>
+          <View style={styles.footer}>
+            <Text style={styles.rating}>★ {gig.avgRating ? gig.avgRating.toFixed(1) : "Nuevo"}</Text>
+            {minPrice != null ? <Text style={styles.price}>Desde ${minPrice}</Text> : null}
+          </View>
+          <Text style={styles.publishedDate}>{formatPublishedDate(gig.createdAt)}</Text>
         </View>
-        <Text style={styles.publishedDate}>{formatPublishedDate(gig.createdAt)}</Text>
-      </View>
-    </Pressable>
+      </Pressable>
+
+      {showActions ? (
+        <View style={styles.actionsRow}>
+          {onEdit ? (
+            <Pressable onPress={onEdit} style={styles.actionItem}>
+              <Text style={styles.actionTextNormal}>Editar</Text>
+            </Pressable>
+          ) : null}
+          {onEdit && onDelete ? <View style={styles.actionDivider} /> : null}
+          {onDelete ? (
+            <Pressable onPress={onDelete} style={styles.actionItem} disabled={deleting}>
+              {deleting ? (
+                <ActivityIndicator size="small" color={colors.danger} />
+              ) : (
+                <Text style={styles.actionTextDanger}>Eliminar</Text>
+              )}
+            </Pressable>
+          ) : null}
+        </View>
+      ) : null}
+    </View>
   );
 }
 
@@ -82,5 +105,30 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     fontSize: 11,
     marginTop: 6,
+  },
+  actionsRow: {
+    flexDirection: "row",
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
+  actionItem: {
+    flex: 1,
+    paddingVertical: 12,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  actionDivider: {
+    width: 1,
+    backgroundColor: colors.border,
+  },
+  actionTextNormal: {
+    color: colors.textPrimary,
+    fontWeight: "600",
+    fontSize: 13,
+  },
+  actionTextDanger: {
+    color: colors.danger,
+    fontWeight: "600",
+    fontSize: 13,
   },
 });

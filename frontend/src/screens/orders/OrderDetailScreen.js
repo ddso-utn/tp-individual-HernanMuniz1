@@ -1,6 +1,8 @@
-import { useCallback, useState } from "react";
-import { View, Text, ScrollView, StyleSheet, Alert, KeyboardAvoidingView, Platform } from "react-native";
+import { useCallback, useRef, useState } from "react";
+import { View, Text, ScrollView, StyleSheet, Alert, Pressable, KeyboardAvoidingView, Platform } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Ionicons } from "@expo/vector-icons";
 import { getOrder, deliverOrder, cancelOrder } from "../../api/orders.api";
 import { listMessages, sendMessage } from "../../api/messages.api";
 import { submitReview } from "../../api/reviews.api";
@@ -17,11 +19,14 @@ import { colors } from "../../theme/colors";
 export function OrderDetailScreen({ route }) {
   const { orderId } = route.params;
   const { user } = useAuth();
+  const scrollRef = useRef(null);
+  const insets = useSafeAreaInsets();
 
   const [order, setOrder] = useState(null);
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [expanded, setExpanded] = useState(true);
 
   const [messageText, setMessageText] = useState("");
   const [sending, setSending] = useState(false);
@@ -119,26 +124,48 @@ export function OrderDetailScreen({ route }) {
 
   return (
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-        <View style={styles.headerRow}>
-          <StatusBadge status={order.status} />
-          {order.daysRemaining != null ? (
-            <Text style={styles.countdown}>{formatDaysRemaining(order.daysRemaining)}</Text>
-          ) : null}
-        </View>
+      <View style={styles.header}>
+        <Pressable style={styles.headerRow} onPress={() => setExpanded((prev) => !prev)}>
+          <View style={styles.headerRowLeft}>
+            <StatusBadge status={order.status} />
+            {order.daysRemaining != null ? (
+              <Text style={styles.countdown}>{formatDaysRemaining(order.daysRemaining)}</Text>
+            ) : null}
+          </View>
+          <Ionicons
+            name={expanded ? "chevron-up" : "chevron-down"}
+            size={20}
+            color={colors.textSecondary}
+          />
+        </Pressable>
 
-        <Text style={styles.sectionTitle}>Requerimientos</Text>
-        <Text style={styles.requirements}>{order.requirements || "Sin requerimientos especificados"}</Text>
+        {expanded ? (
+          <>
+            <Text style={styles.sectionTitle}>Requerimientos</Text>
+            <Text style={styles.requirements}>{order.requirements || "Sin requerimientos especificados"}</Text>
 
-        <View style={styles.actionsRow}>
-          {canDeliver ? (
-            <Button title="Marcar como entregado" onPress={handleDeliver} loading={actionLoading} />
-          ) : null}
-          {canCancel ? (
-            <Button title="Cancelar pedido" variant="danger" onPress={confirmCancel} loading={actionLoading} />
-          ) : null}
-        </View>
+            {canDeliver || canCancel ? (
+              <View style={styles.actionsRow}>
+                {canDeliver ? (
+                  <Button title="Marcar como entregado" onPress={handleDeliver} loading={actionLoading} />
+                ) : null}
+                {canCancel ? (
+                  <Pressable onPress={confirmCancel} disabled={actionLoading} hitSlop={8}>
+                    <Text style={styles.cancelLink}>Cancelar pedido</Text>
+                  </Pressable>
+                ) : null}
+              </View>
+            ) : null}
+          </>
+        ) : null}
+      </View>
 
+      <ScrollView
+        ref={scrollRef}
+        style={styles.container}
+        contentContainerStyle={styles.content}
+        onContentSizeChange={() => scrollRef.current?.scrollToEnd({ animated: false })}
+      >
         {canReview ? (
           <View style={styles.reviewBox}>
             <Text style={styles.sectionTitle}>Calificá este pedido</Text>
@@ -176,9 +203,14 @@ export function OrderDetailScreen({ route }) {
         )}
       </ScrollView>
 
-      <View style={styles.composer}>
+      <View style={[styles.composer, { paddingBottom: 12 + insets.bottom }]}>
         <View style={styles.composerInput}>
-          <TextField value={messageText} onChangeText={setMessageText} placeholder="Escribí un mensaje..." />
+          <TextField
+            value={messageText}
+            onChangeText={setMessageText}
+            placeholder="Escribí un mensaje..."
+            containerStyle={styles.composerFieldContainer}
+          />
         </View>
         <Button title="Enviar" onPress={handleSendMessage} loading={sending} disabled={!messageText.trim()} />
       </View>
@@ -188,20 +220,29 @@ export function OrderDetailScreen({ route }) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: colors.background },
+  header: {
+    padding: 16,
+    paddingBottom: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+    backgroundColor: colors.background,
+  },
   container: { flex: 1 },
-  content: { padding: 16, paddingBottom: 24 },
-  headerRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 16 },
+  content: { padding: 16, paddingTop: 12, paddingBottom: 24 },
+  headerRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  headerRowLeft: { flexDirection: "row", alignItems: "center", gap: 10 },
   countdown: { color: colors.textSecondary, fontWeight: "600", fontSize: 13 },
   sectionTitle: { fontSize: 15, fontWeight: "700", color: colors.heading, marginBottom: 8, marginTop: 16 },
   requirements: { color: colors.textPrimary, fontSize: 14, lineHeight: 20 },
-  actionsRow: { flexDirection: "row", gap: 10, marginTop: 16 },
+  actionsRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 10, marginTop: 16 },
+  cancelLink: { color: colors.danger, fontWeight: "600", fontSize: 14 },
   reviewBox: {
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: 12,
     padding: 14,
-    marginTop: 8,
+    marginBottom: 8,
   },
   thanks: { color: colors.primaryDark, fontWeight: "600", marginTop: 12 },
   empty: { color: colors.textSecondary },
@@ -218,7 +259,7 @@ const styles = StyleSheet.create({
   bubbleTextMine: { color: colors.white },
   composer: {
     flexDirection: "row",
-    alignItems: "flex-end",
+    alignItems: "center",
     gap: 8,
     padding: 12,
     borderTopWidth: 1,
@@ -226,4 +267,5 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   composerInput: { flex: 1 },
+  composerFieldContainer: { marginBottom: 0 },
 });

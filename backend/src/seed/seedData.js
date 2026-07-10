@@ -7,13 +7,13 @@ const packageRepository = require("../repositories/package.repository");
 // Index 0 is filled in by the real "Ana Freelancer" demo account (see run()) so
 // gigs referencing freelancer index 0 show up under her "Mis Gigs" for the demo login.
 const EXTRA_FREELANCERS = [
-  { name: "Bruno Souza", email: "bruno.souza@example.com" },
-  { name: "Camila Rodriguez", email: "camila.rodriguez@example.com" },
-  { name: "Diego Fernandez", email: "diego.fernandez@example.com" },
-  { name: "Elena Castro", email: "elena.castro@example.com" },
-  { name: "Franco Gimenez", email: "franco.gimenez@example.com" },
-  { name: "Gabriela Nunez", email: "gabriela.nunez@example.com" },
-  { name: "Hernan Diaz", email: "hernan.diaz@example.com" },
+  { name: "Bruno Souza", email: "bruno.souza@gmail.com" },
+  { name: "Camila Rodriguez", email: "camila.rodriguez@gmail.com" },
+  { name: "Diego Fernandez", email: "diego.fernandez@gmail.com" },
+  { name: "Elena Castro", email: "elena.castro@gmail.com" },
+  { name: "Franco Gimenez", email: "franco.gimenez@gmail.com" },
+  { name: "Gabriela Nunez", email: "gabriela.nunez@gmail.com" },
+  { name: "Hernan Diaz", email: "hernan.diaz@gmail.com" },
 ];
 
 // gigs[].image: picsum.photos seeded URLs so covers are stable across restarts;
@@ -26,6 +26,7 @@ const GIGS = [
     freelancer: 0,
     image: "https://picsum.photos/seed/logo1/400/300",
     rating: [4.8, 32],
+    daysAgo: 40,
     packages: [
       { name: "Básico", price: 20, deliveryDays: 3 },
       { name: "Estándar", price: 45, deliveryDays: 5 },
@@ -39,6 +40,7 @@ const GIGS = [
     freelancer: 2,
     image: "https://picsum.photos/seed/branding2/400/300",
     rating: [4.6, 18],
+    daysAgo: 5,
     packages: [
       { name: "Básico", price: 80, deliveryDays: 6 },
       { name: "Premium", price: 150, deliveryDays: 10 },
@@ -51,6 +53,7 @@ const GIGS = [
     freelancer: 6,
     image: "https://picsum.photos/seed/illustration3/400/300",
     rating: [4.9, 54],
+    daysAgo: 60,
     packages: [
       { name: "Boceto", price: 15, deliveryDays: 2 },
       { name: "Full color", price: 40, deliveryDays: 4 },
@@ -63,6 +66,7 @@ const GIGS = [
     freelancer: 4,
     image: null,
     rating: [4.3, 9],
+    daysAgo: 2,
     packages: [{ name: "Pack 10 posteos", price: 35, deliveryDays: 3 }],
   },
   {
@@ -72,6 +76,7 @@ const GIGS = [
     freelancer: 1,
     image: "https://picsum.photos/seed/api4/400/300",
     rating: [4.7, 21],
+    daysAgo: 25,
     packages: [
       { name: "Básico", price: 60, deliveryDays: 4 },
       { name: "Completo", price: 140, deliveryDays: 8 },
@@ -96,6 +101,7 @@ const GIGS = [
     freelancer: 7,
     image: null,
     rating: [4.4, 11],
+    daysAgo: 10,
     packages: [{ name: "Script simple", price: 30, deliveryDays: 2 }],
   },
   {
@@ -105,6 +111,7 @@ const GIGS = [
     freelancer: 1,
     image: "https://picsum.photos/seed/mobile6/400/300",
     rating: [4.9, 40],
+    daysAgo: 50,
     packages: [
       { name: "MVP", price: 200, deliveryDays: 14 },
       { name: "App completa", price: 450, deliveryDays: 30 },
@@ -117,6 +124,7 @@ const GIGS = [
     freelancer: 4,
     image: "https://picsum.photos/seed/social7/400/300",
     rating: [4.2, 12],
+    daysAgo: 3,
     packages: [
       { name: "1 red social", price: 90, deliveryDays: 30 },
       { name: "3 redes sociales", price: 220, deliveryDays: 30 },
@@ -138,6 +146,7 @@ const GIGS = [
     freelancer: 2,
     image: null,
     rating: [4.7, 26],
+    daysAgo: 15,
     packages: [{ name: "Auditoría + plan", price: 100, deliveryDays: 7 }],
   },
   {
@@ -147,6 +156,7 @@ const GIGS = [
     freelancer: 6,
     image: "https://picsum.photos/seed/writing9/400/300",
     rating: [4.5, 22],
+    daysAgo: 33,
     packages: [
       { name: "Artículo 500 palabras", price: 15, deliveryDays: 2 },
       { name: "Pack de 5 artículos", price: 65, deliveryDays: 5 },
@@ -171,6 +181,7 @@ const GIGS = [
     freelancer: 5,
     image: null,
     rating: [4.9, 17],
+    daysAgo: 7,
     packages: [{ name: "Hasta 20 páginas", price: 35, deliveryDays: 4 }],
   },
   {
@@ -180,6 +191,7 @@ const GIGS = [
     freelancer: 3,
     image: "https://picsum.photos/seed/video11/400/300",
     rating: [4.6, 29],
+    daysAgo: 20,
     packages: [
       { name: "Video corto", price: 25, deliveryDays: 2 },
       { name: "Video largo", price: 70, deliveryDays: 4 },
@@ -192,6 +204,7 @@ const GIGS = [
     freelancer: 0,
     image: "https://picsum.photos/seed/animation12/400/300",
     rating: [4.7, 14],
+    daysAgo: 45,
     packages: [{ name: "Video de 30 segundos", price: 120, deliveryDays: 10 }],
   },
   {
@@ -210,6 +223,7 @@ const GIGS = [
     freelancer: 7,
     image: "https://picsum.photos/seed/music13/400/300",
     rating: [4.8, 20],
+    daysAgo: 12,
     packages: [{ name: "Pista de 1 minuto", price: 50, deliveryDays: 5 }],
   },
   {
@@ -228,6 +242,7 @@ const GIGS = [
     freelancer: 4,
     image: "https://picsum.photos/seed/business15/400/300",
     rating: [4.6, 13],
+    daysAgo: 55,
     packages: [{ name: "Plan completo", price: 180, deliveryDays: 12 }],
   },
   {
@@ -237,6 +252,7 @@ const GIGS = [
     freelancer: 5,
     image: null,
     rating: [4.4, 10],
+    daysAgo: 1,
     packages: [{ name: "Planilla básica", price: 25, deliveryDays: 2 }],
   },
   {
@@ -255,6 +271,7 @@ const GIGS = [
     freelancer: 0,
     image: "https://picsum.photos/seed/combo17/400/300",
     rating: [4.9, 37],
+    daysAgo: 8,
     packages: [{ name: "Combo completo", price: 160, deliveryDays: 9 }],
   },
 ];
@@ -267,17 +284,17 @@ function run() {
     }
   }
 
-  const passwordHash = bcrypt.hashSync("password123", 10);
+  const passwordHash = bcrypt.hashSync("123", 10);
 
   const freelancer = userRepository.create({
     name: "Ana Freelancer",
-    email: "ana@example.com",
+    email: "ana@gmail.com",
     passwordHash,
     role: "freelancer",
   });
   userRepository.create({
     name: "Carlos Cliente",
-    email: "carlos@example.com",
+    email: "carlos@gmail.com",
     passwordHash,
     role: "client",
   });
@@ -310,7 +327,12 @@ function run() {
     }
 
     const [avgRating, ratingCount] = gigData.rating;
-    gigRepository.update(gig.id, { avgRating, ratingCount });
+    const patch = { avgRating, ratingCount };
+    if (gigData.daysAgo) {
+      const MS_PER_DAY = 24 * 60 * 60 * 1000;
+      patch.createdAt = new Date(Date.now() - gigData.daysAgo * MS_PER_DAY).toISOString();
+    }
+    gigRepository.update(gig.id, patch);
   }
 }
 

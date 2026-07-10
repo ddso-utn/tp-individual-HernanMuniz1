@@ -130,6 +130,46 @@ function deleteGig(freelancerId, gigId) {
   gigRepository.remove(gigId);
 }
 
+function assertPackageOwnership(freelancerId, gigId, packageId) {
+  assertOwnership(freelancerId, gigId);
+  const pkg = packageRepository.findById(packageId);
+  if (!pkg || pkg.gigId !== gigId) throw new NotFoundError("Package not found for this gig");
+  return pkg;
+}
+
+function updatePackage(freelancerId, gigId, packageId, { name, description, price, deliveryDays }) {
+  assertPackageOwnership(freelancerId, gigId, packageId);
+
+  const patch = {};
+  if (name !== undefined) {
+    if (!name) throw new ValidationError("name cannot be empty");
+    patch.name = name;
+  }
+  if (description !== undefined) {
+    patch.description = description;
+  }
+  if (price !== undefined) {
+    if (price == null || price < 0) throw new ValidationError("price must be a non-negative number");
+    patch.price = price;
+  }
+  if (deliveryDays !== undefined) {
+    if (deliveryDays == null || deliveryDays <= 0) throw new ValidationError("deliveryDays must be a positive number");
+    patch.deliveryDays = deliveryDays;
+  }
+
+  return packageRepository.update(packageId, patch);
+}
+
+function removePackage(freelancerId, gigId, packageId) {
+  assertPackageOwnership(freelancerId, gigId, packageId);
+
+  if (packageRepository.findByGigId(gigId).length <= 1) {
+    throw new ValidationError("A gig must keep at least one package");
+  }
+
+  packageRepository.remove(packageId);
+}
+
 module.exports = {
   createGig,
   addPackage,
@@ -138,4 +178,6 @@ module.exports = {
   listGigsByFreelancer,
   updateGig,
   deleteGig,
+  updatePackage,
+  removePackage,
 };

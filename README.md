@@ -28,9 +28,9 @@ npm test         # corre la suite de Jest
 
 Al arrancar, el servidor carga datos de ejemplo (`src/seed/seedData.js`): ~23 Gigs repartidos en 7 categorías, con fotos, precios y calificaciones variadas para poder probar la búsqueda/filtros/orden desde el primer momento.
 
-**Cuentas de prueba** (contraseña `password123` para todas):
-- `ana@example.com` — dueña de varios Gigs, útil para probar "Mis Gigs".
-- `carlos@example.com` — cuenta de cliente.
+**Cuentas de prueba** (contraseña `123` para todas):
+- `ana@gmail.com` — dueña de varios Gigs, útil para probar "Mis Gigs".
+- `carlos@gmail.com` — cuenta de cliente.
 
 Cualquier usuario puede tanto publicar Gigs como contratar servicios (no hay roles separados que restrinjan funcionalidad).
 

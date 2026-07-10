@@ -103,4 +103,58 @@ describe("gig.service", () => {
 
     expect(() => gigService.deleteGig("someone-else", gig.id)).toThrow();
   });
+
+  test("owner can update a package", () => {
+    const gig = gigService.createGig("freelancer-3", {
+      title: "Gig with package",
+      description: "desc",
+      categoryId: category.id,
+      packages: [{ name: "Basic", price: 30, deliveryDays: 3 }],
+    });
+    const packageId = gig.packages[0].id;
+
+    const updated = gigService.updatePackage("freelancer-3", gig.id, packageId, { price: 45 });
+    expect(updated.price).toBe(45);
+    expect(updated.name).toBe("Basic");
+  });
+
+  test("rejects updating a package you do not own", () => {
+    const gig = gigService.createGig("freelancer-3", {
+      title: "Gig with package",
+      description: "desc",
+      categoryId: category.id,
+      packages: [{ name: "Basic", price: 30, deliveryDays: 3 }],
+    });
+    const packageId = gig.packages[0].id;
+
+    expect(() => gigService.updatePackage("someone-else", gig.id, packageId, { price: 999 })).toThrow();
+  });
+
+  test("owner can remove a package as long as one remains", () => {
+    const gig = gigService.createGig("freelancer-3", {
+      title: "Gig with two packages",
+      description: "desc",
+      categoryId: category.id,
+      packages: [
+        { name: "Basic", price: 30, deliveryDays: 3 },
+        { name: "Premium", price: 90, deliveryDays: 7 },
+      ],
+    });
+
+    gigService.removePackage("freelancer-3", gig.id, gig.packages[0].id);
+    const refreshed = gigService.getGigById(gig.id);
+    expect(refreshed.packages).toHaveLength(1);
+    expect(refreshed.packages[0].name).toBe("Premium");
+  });
+
+  test("rejects removing the last remaining package", () => {
+    const gig = gigService.createGig("freelancer-3", {
+      title: "Gig with one package",
+      description: "desc",
+      categoryId: category.id,
+      packages: [{ name: "Basic", price: 30, deliveryDays: 3 }],
+    });
+
+    expect(() => gigService.removePackage("freelancer-3", gig.id, gig.packages[0].id)).toThrow();
+  });
 });
