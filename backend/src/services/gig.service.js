@@ -93,4 +93,49 @@ function listGigsByFreelancer(freelancerId) {
   return gigRepository.findByFreelancerId(freelancerId).map(attachPackages);
 }
 
-module.exports = { createGig, addPackage, listGigs, getGigById, listGigsByFreelancer };
+function assertOwnership(freelancerId, gigId) {
+  const gig = gigRepository.findById(gigId);
+  if (!gig) throw new NotFoundError("Gig not found");
+  if (gig.freelancerId !== freelancerId) throw new ForbiddenError("You do not own this gig");
+  return gig;
+}
+
+function updateGig(freelancerId, gigId, { title, description, categoryId, images }) {
+  assertOwnership(freelancerId, gigId);
+
+  const patch = {};
+  if (title !== undefined) {
+    if (!title) throw new ValidationError("title cannot be empty");
+    patch.title = title;
+  }
+  if (description !== undefined) {
+    if (!description) throw new ValidationError("description cannot be empty");
+    patch.description = description;
+  }
+  if (categoryId !== undefined) {
+    if (!categoryRepository.findById(categoryId)) throw new ValidationError("Unknown categoryId");
+    patch.categoryId = categoryId;
+  }
+  if (images !== undefined) {
+    patch.images = images;
+  }
+
+  const gig = gigRepository.update(gigId, patch);
+  return attachPackages(gig);
+}
+
+function deleteGig(freelancerId, gigId) {
+  assertOwnership(freelancerId, gigId);
+  packageRepository.removeByGigId(gigId);
+  gigRepository.remove(gigId);
+}
+
+module.exports = {
+  createGig,
+  addPackage,
+  listGigs,
+  getGigById,
+  listGigsByFreelancer,
+  updateGig,
+  deleteGig,
+};

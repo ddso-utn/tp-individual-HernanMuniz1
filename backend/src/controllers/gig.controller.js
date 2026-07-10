@@ -32,4 +32,14 @@ const addPackage = asyncHandler(async (req, res) => {
   res.status(201).json({ package: pkg });
 });
 
-module.exports = { create, list, getById, listMine, listReviews, addPackage };
+const update = asyncHandler(async (req, res) => {
+  const gig = gigService.updateGig(req.user.id, req.params.id, req.body);
+  res.json({ gig });
+});
+
+const remove = asyncHandler(async (req, res) => {
+  gigService.deleteGig(req.user.id, req.params.id);
+  res.status(204).send();
+});
+
+module.exports = { create, list, getById, listMine, listReviews, addPackage, update, remove };

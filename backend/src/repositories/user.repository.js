@@ -19,4 +19,11 @@ function findByEmail(email) {
   return null;
 }
 
-module.exports = { create, findById, findByEmail };
+function update(id, patch) {
+  const user = store.users.get(id);
+  if (!user) return null;
+  Object.assign(user, patch);
+  return user;
+}
+
+module.exports = { create, findById, findByEmail, update };

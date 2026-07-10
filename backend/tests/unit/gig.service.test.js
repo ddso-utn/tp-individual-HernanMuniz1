@@ -56,4 +56,51 @@ describe("gig.service", () => {
       })
     ).toThrow();
   });
+
+  test("owner can update their gig", () => {
+    const gig = gigService.createGig("freelancer-3", {
+      title: "Original title",
+      description: "Original description",
+      categoryId: category.id,
+      packages: [{ name: "Basic", price: 30, deliveryDays: 3 }],
+    });
+
+    const updated = gigService.updateGig("freelancer-3", gig.id, { title: "Updated title" });
+    expect(updated.title).toBe("Updated title");
+    expect(updated.description).toBe("Original description");
+  });
+
+  test("rejects updating a gig you do not own", () => {
+    const gig = gigService.createGig("freelancer-3", {
+      title: "Original title",
+      description: "Original description",
+      categoryId: category.id,
+      packages: [{ name: "Basic", price: 30, deliveryDays: 3 }],
+    });
+
+    expect(() => gigService.updateGig("someone-else", gig.id, { title: "Hijacked" })).toThrow();
+  });
+
+  test("owner can delete their gig", () => {
+    const gig = gigService.createGig("freelancer-3", {
+      title: "To be deleted",
+      description: "desc",
+      categoryId: category.id,
+      packages: [{ name: "Basic", price: 30, deliveryDays: 3 }],
+    });
+
+    gigService.deleteGig("freelancer-3", gig.id);
+    expect(() => gigService.getGigById(gig.id)).toThrow();
+  });
+
+  test("rejects deleting a gig you do not own", () => {
+    const gig = gigService.createGig("freelancer-3", {
+      title: "Protected",
+      description: "desc",
+      categoryId: category.id,
+      packages: [{ name: "Basic", price: 30, deliveryDays: 3 }],
+    });
+
+    expect(() => gigService.deleteGig("someone-else", gig.id)).toThrow();
+  });
 });
