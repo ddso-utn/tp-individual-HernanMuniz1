@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
-import { View, Text, Image, ScrollView, StyleSheet, Alert } from "react-native";
+import { View, Text, Image, ScrollView, StyleSheet } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
-import { getGig, deleteGig } from "../../api/gigs.api";
+import { getGig } from "../../api/gigs.api";
 import { placeOrder } from "../../api/orders.api";
 import { useAuth } from "../../context/AuthContext";
 import { LoadingView } from "../../components/LoadingView";
@@ -22,7 +22,6 @@ export function GigDetailScreen({ route, navigation }) {
   const [requirements, setRequirements] = useState("");
   const [placing, setPlacing] = useState(false);
   const [orderError, setOrderError] = useState(null);
-  const [deleting, setDeleting] = useState(false);
 
   const load = useCallback(() => {
     setLoading(true);
@@ -48,24 +47,6 @@ export function GigDetailScreen({ route, navigation }) {
     }
   }
 
-  function confirmDelete() {
-    Alert.alert("Eliminar Gig", "¿Seguro que querés eliminar este Gig? Esta acción no se puede deshacer.", [
-      { text: "Cancelar", style: "cancel" },
-      { text: "Eliminar", style: "destructive", onPress: handleDelete },
-    ]);
-  }
-
-  async function handleDelete() {
-    setDeleting(true);
-    try {
-      await deleteGig(gigId);
-      navigation.goBack();
-    } catch (err) {
-      Alert.alert("Error", err.message);
-      setDeleting(false);
-    }
-  }
-
   if (loading) return <LoadingView />;
   if (error) return <ErrorView message={error} onRetry={load} />;
   if (!gig) return null;
@@ -85,21 +66,6 @@ export function GigDetailScreen({ route, navigation }) {
           </Text>
         </View>
         <Text style={styles.description}>{gig.description}</Text>
-
-        {isOwnGig ? (
-          <View style={styles.ownerActionsRow}>
-            <View style={styles.ownerActionButton}>
-              <Button
-                title="Editar"
-                variant="outline"
-                onPress={() => navigation.navigate("EditGig", { gigId })}
-              />
-            </View>
-            <View style={styles.ownerActionButton}>
-              <Button title="Eliminar" variant="danger" onPress={confirmDelete} loading={deleting} />
-            </View>
-          </View>
-        ) : null}
 
         <Text style={styles.sectionTitle}>Paquetes</Text>
         {gig.packages.map((pkg) => (
@@ -150,8 +116,6 @@ const styles = StyleSheet.create({
   ratingRow: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 12 },
   ratingText: { color: colors.textSecondary, fontSize: 13 },
   description: { fontSize: 14, color: colors.textPrimary, lineHeight: 20, marginBottom: 20 },
-  ownerActionsRow: { flexDirection: "row", gap: 10, marginBottom: 20 },
-  ownerActionButton: { flex: 1 },
   sectionTitle: { fontSize: 16, fontWeight: "700", color: colors.heading, marginBottom: 10, marginTop: 8 },
   orderForm: { marginTop: 12, marginBottom: 8 },
   error: { color: colors.danger, marginBottom: 10 },

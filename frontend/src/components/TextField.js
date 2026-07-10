@@ -1,9 +1,9 @@
 import { View, Text, TextInput, StyleSheet } from "react-native";
 import { colors } from "../theme/colors";
 
-export function TextField({ label, value, onChangeText, placeholder, secureTextEntry, multiline, keyboardType, autoCapitalize = "sentences" }) {
+export function TextField({ label, value, onChangeText, placeholder, secureTextEntry, multiline, keyboardType, autoCapitalize = "sentences", containerStyle }) {
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, containerStyle]}>
       {label ? <Text style={styles.label}>{label}</Text> : null}
       <TextInput
         value={value}

@@ -33,3 +33,11 @@ export function deleteGig(id) {
 export function addPackage(gigId, { name, description, price, deliveryDays }) {
   return apiClient.post(`/gigs/${gigId}/packages`, { name, description, price, deliveryDays });
 }
+
+export function updatePackage(gigId, packageId, { name, description, price, deliveryDays }) {
+  return apiClient.patch(`/gigs/${gigId}/packages/${packageId}`, { name, description, price, deliveryDays });
+}
+
+export function deletePackage(gigId, packageId) {
+  return apiClient.delete(`/gigs/${gigId}/packages/${packageId}`);
+}

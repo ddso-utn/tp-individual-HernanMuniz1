@@ -29,4 +29,8 @@ function removeByGigId(gigId) {
   }
 }
 
-module.exports = { create, findById, findByGigId, update, removeByGigId };
+function remove(id) {
+  return store.packages.delete(id);
+}
+
+module.exports = { create, findById, findByGigId, update, removeByGigId, remove };

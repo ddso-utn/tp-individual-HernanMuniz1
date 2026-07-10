@@ -19,8 +19,13 @@ function createStore() {
 
 let store = createStore();
 
+// Clears every Map in place (rather than replacing `store` with a new object) so
+// repositories that destructured `{ store }` at require time - which captures the
+// getter's return value once, not a live binding - still see the reset data.
 function reset() {
-  store = createStore();
+  for (const collection of Object.values(store)) {
+    collection.clear();
+  }
   nextId = 1;
 }
 
