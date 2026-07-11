@@ -9,7 +9,7 @@ function createOrder({ id, gigId, packageId, clientId, freelancerId, requirement
     clientId,
     freelancerId,
     requirements,
-    status: OrderStatus.CONFIRMADO, // MVP: order is created already confirmed
+    status: OrderStatus.CONFIRMADO,
     createdAt: now,
     confirmedAt: now,
     deliveryDeadline,
